@@ -1,0 +1,33 @@
+# Node & Dependencies
+node_modules/
+npm-debug.log*
+.env
+.env.local
+
+# Personal Local Sync Config (NEVER commit personal Supabase URL/Key/SpaceId)
+public/sync-defaults.local.js
+
+# Local Runtime Data & Caches
+data/vocab.json
+data/lookup-cache.json
+data/audio-cache/
+data/spaces/
+
+# Build Outputs & Generated APK
+dist/
+
+# Capacitor / Android Generated Artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/capacitor-cordova-android-plugins/build/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

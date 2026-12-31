@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">词匣 WordBox</string>
+    <string name="title_activity_main">词匣 WordBox</string>
+    <string name="package_name">com.wordbox.vocab</string>
+    <string name="custom_url_scheme">com.wordbox.vocab</string>
+</resources>

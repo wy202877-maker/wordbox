@@ -1,0 +1,17 @@
+{
+  "name": "词匣 WordBox — 英语记单词",
+  "short_name": "词匣 WordBox",
+  "description": "英语查词翻译、单词本管理与四选一选义复习，支持安卓与电脑跨端云同步",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

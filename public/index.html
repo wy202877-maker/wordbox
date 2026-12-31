@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>词匣 WordBox — 英语查词与选义复习</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" role="button" tabindex="0" data-tab-jump="lookup" aria-label="返回查词首页">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <path d="M9 7h6" />
+              <path d="M9 11h4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">词匣</span>
+            <span class="brand-sub">WordBox</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="主导航">
+          <button class="nav-tab is-active" data-tab="lookup" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>查词</span>
+          </button>
+          <button class="nav-tab" data-tab="notebook" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>单词本</span>
+            <span class="nav-badge" id="nav-word-count">0</span>
+          </button>
+          <button class="nav-tab" data-tab="review" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>选义复习</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <button id="open-sync-btn" class="sync-pill" type="button" title="跨端云同步设置（手机与电脑全天候互通）">
+            <span id="sync-status-dot" class="sync-dot is-local"></span>
+            <span id="sync-status-text">云同步</span>
+          </button>
+          <div class="topbar-meta" title="今日已复习词次">
+            <span class="meta-dot"></span>
+            <span>今日 <strong id="header-today-count">0</strong> 题</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="main-content">
+      <!-- 视图 1：查词 -->
+      <section id="view-lookup" class="view is-active" aria-label="英语单词查询">
+        <div class="hero-block">
+          <h1 class="hero-title">查一个词，收入词匣</h1>
+          <p class="hero-desc">内置 215+ 离线高频词与在线词典双引擎查词，一键加入单词本，安卓与电脑云端实时互通。</p>
+
+          <form id="lookup-form" class="search-box" autocomplete="off">
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                id="lookup-input"
+                type="text"
+                placeholder="输入英语单词，如 resilient、ephemeral、apple..."
+                aria-label="输入要查询的英语单词"
+                spellcheck="false"
+              />
+              <button id="lookup-clear-btn" class="icon-btn hidden" type="button" aria-label="清空输入">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+              <button class="btn btn-primary search-submit" type="submit">查询翻译</button>
+            </div>
+            <div id="suggest-dropdown" class="suggest-dropdown hidden" role="listbox" aria-label="候选单词建议"></div>
+          </form>
+
+          <div class="quick-chips" aria-label="试试查询这些单词">
+            <span class="chips-label">试试查询：</span>
+            <button type="button" class="chip" data-quick-word="serendipity">serendipity</button>
+            <button type="button" class="chip" data-quick-word="resilient">resilient</button>
+            <button type="button" class="chip" data-quick-word="ephemeral">ephemeral</button>
+            <button type="button" class="chip" data-quick-word="meticulous">meticulous</button>
+            <button type="button" class="chip" data-quick-word="eloquent">eloquent</button>
+            <button type="button" class="chip" data-quick-word="ubiquitous">ubiquitous</button>
+          </div>
+        </div>
+
+        <!-- 查词结果卡片 -->
+        <div id="lookup-result-area" class="result-area"></div>
+
+        <!-- 最近查词记录 -->
+        <div id="recent-searches-section" class="recent-section hidden">
+          <div class="section-head">
+            <h2>最近查过</h2>
+            <button id="clear-recent-btn" class="text-btn" type="button">清空记录</button>
+          </div>
+          <div id="recent-searches-list" class="recent-list"></div>
+        </div>
+      </section>
+
+      <!-- 视图 2：单词本 -->
+      <section id="view-notebook" class="view" aria-label="我的单词本">
+        <div class="view-header">
+          <div>
+            <h1>我的单词本</h1>
+            <p class="view-sub" id="notebook-summary">共收集 0 个单词</p>
+          </div>
+          <div class="view-actions">
+            <button id="import-starter-btn" class="btn btn-secondary" type="button">导入示例词库</button>
+            <button id="open-manual-add-btn" class="btn btn-primary" type="button">+ 手动添加</button>
+          </div>
+        </div>
+
+        <div class="notebook-toolbar card">
+          <div class="toolbar-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="notebook-search-input" type="text" placeholder="搜索单词、中文释义或笔记..." aria-label="搜索单词本" />
+          </div>
+
+          <div class="toolbar-filters">
+            <div class="status-pills" role="group" aria-label="按掌握状态筛选">
+              <button type="button" class="pill is-active" data-status-filter="all">全部</button>
+              <button type="button" class="pill" data-status-filter="new">新词</button>
+              <button type="button" class="pill" data-status-filter="learning">学习中</button>
+              <button type="button" class="pill" data-status-filter="mastered">已掌握</button>
+            </div>
+
+            <select id="notebook-category-select" class="select-input" aria-label="按分组筛选">
+              <option value="all">全部词本</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="notebook-list" class="word-grid"></div>
+      </section>
+
+      <!-- 视图 3：选义复习 -->
+      <section id="view-review" class="view" aria-label="选义复习">
+        <!-- 3A: 复习设置页 -->
+        <div id="review-setup-panel">
+          <div class="view-header">
+            <div>
+              <h1>选义复习</h1>
+              <p class="view-sub">看英文单词，从四个中文释义中选出正确含义，巩固长期记忆。</p>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="review-stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">词本总数</span>
+              <strong class="stat-value" id="stat-total-words">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">已掌握</span>
+              <strong class="stat-value is-success" id="stat-mastered-words">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">今日复习</span>
+              <strong class="stat-value is-accent" id="stat-today-reviewed">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">历史正确率</span>
+              <strong class="stat-value" id="stat-accuracy">0%</strong>
+            </div>
+          </div>
+
+          <div class="card setup-card">
+            <div class="setup-section">
+              <label class="setup-label">复习模式</label>
+              <div class="mode-grid" id="quiz-mode-grid">
+                <button type="button" class="mode-card is-active" data-mode="smart">
+                  <span class="mode-title">智能复习</span>
+                  <span class="mode-desc">优先推送错词与尚未掌握的单词</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="mistakes">
+                  <span class="mode-title">错词攻克</span>
+                  <span class="mode-desc">针对曾经选错的词汇集中强化</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="new">
+                  <span class="mode-title">新词首练</span>
+                  <span class="mode-desc">只练习尚未复习过的新加入单词</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="all">
+                  <span class="mode-title">全部随机</span>
+                  <span class="mode-desc">打乱单词本内全部词汇综合检验</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setup-row">
+              <div class="setup-section">
+                <label class="setup-label">本组题量</label>
+                <div class="count-pills" id="quiz-count-pills">
+                  <button type="button" class="pill" data-count="5">5 题</button>
+                  <button type="button" class="pill is-active" data-count="10">10 题</button>
+                  <button type="button" class="pill" data-count="20">20 题</button>
+                  <button type="button" class="pill" data-count="all">全部</button>
+                </div>
+              </div>
+
+              <div class="setup-section">
+                <label class="setup-label" for="quiz-notebook-select">复习范围</label>
+                <select id="quiz-notebook-select" class="select-input">
+                  <option value="all">全部词本</option>
+                </select>
+              </div>
+
+              <div class="setup-section">
+                <label class="setup-label">朗读辅助</label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="quiz-auto-speak" checked />
+                  <span>切题时自动朗读英文发音</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setup-footer" id="review-setup-footer">
+              <button id="start-quiz-btn" class="btn btn-primary btn-lg" type="button">开始选义复习</button>
+              <span class="setup-hint">复习中支持快捷键：<code>1-4</code> 选释义，<code>Enter</code> 下一题，<code>R</code> 朗读</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B: 复习答题页 -->
+        <div id="review-active-panel" class="hidden">
+          <div class="quiz-topbar">
+            <button id="quit-quiz-btn" class="btn btn-ghost" type="button">← 退出复习</button>
+            <div class="quiz-progress-wrap">
+              <div class="quiz-progress-track">
+                <div id="quiz-progress-bar" class="quiz-progress-bar" style="width: 0%"></div>
+              </div>
+              <span id="quiz-progress-text" class="quiz-progress-text">1 / 10</span>
+            </div>
+            <div class="quiz-score-pill">
+              答对 <strong id="quiz-live-correct">0</strong>
+            </div>
+          </div>
+
+          <div class="card quiz-card">
+            <div class="quiz-word-header">
+              <span id="quiz-mastery-badge" class="badge badge-new">新词</span>
+              <h2 id="quiz-word" class="quiz-word">resilient</h2>
+              <div class="quiz-phonetic-row">
+                <span id="quiz-phonetic" class="phonetic">/rɪˈzɪliənt/</span>
+                <button id="quiz-speak-us-btn" class="speak-btn" type="button" title="朗读美式发音 (快捷键 R)">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>美音</span>
+                </button>
+                <button id="quiz-speak-uk-btn" class="speak-btn" type="button" title="朗读英式发音">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span>英音</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="quiz-instruction">请选择该英语单词对应的正确汉语意思：</p>
+
+            <div id="quiz-options" class="quiz-options"></div>
+
+            <!-- 答题后解析区 -->
+            <div id="quiz-feedback" class="quiz-feedback hidden">
+              <div class="feedback-head">
+                <span id="quiz-feedback-status" class="feedback-status">回答正确！</span>
+                <button id="quiz-next-btn" class="btn btn-primary" type="button">下一题 (Enter) →</button>
+              </div>
+              <div id="quiz-feedback-details" class="feedback-details"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C: 复习结算页 -->
+        <div id="review-summary-panel" class="hidden">
+          <div class="card summary-card">
+            <div class="summary-hero">
+              <div class="summary-ring" id="summary-accuracy-ring">
+                <span id="summary-accuracy-text">100%</span>
+                <small>正确率</small>
+              </div>
+              <div class="summary-copy">
+                <h2 id="summary-headline">本组复习完成！</h2>
+                <p id="summary-subtext">你完成了 10 道题，答对 10 题，继续保持节奏。</p>
+                <div class="summary-actions">
+                  <button id="retry-mistakes-btn" class="btn btn-amber hidden" type="button">只复习本次错词</button>
+                  <button id="start-another-quiz-btn" class="btn btn-primary" type="button">再来一组</button>
+                  <button id="back-to-setup-btn" class="btn btn-secondary" type="button">返回复习设置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-list-wrap">
+              <h3>本组答题回顾</h3>
+              <div id="summary-results-list" class="summary-results-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav" aria-label="移动端主导航">
+      <button class="mobile-tab is-active" data-tab="lookup" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>查词</span>
+      </button>
+      <button class="mobile-tab" data-tab="notebook" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>单词本</span>
+      </button>
+      <button class="mobile-tab" data-tab="review" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>选义复习</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 添加/编辑单词弹窗 -->
+  <div id="word-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="word-modal-title">
+    <div class="modal-backdrop" data-close-modal="word-modal"></div>
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h2 id="word-modal-title">添加单词</h2>
+        <button class="icon-btn" type="button" data-close-modal="word-modal" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="word-modal-form" class="modal-form">
+        <input type="hidden" id="modal-word-id" />
+        <div class="field">
+          <label for="modal-word-input">英语单词 *</label>
+          <input id="modal-word-input" type="text" required placeholder="例如：serendipity" />
+        </div>
+        <div class="field">
+          <label for="modal-phonetic-input">音标（可选）</label>
+          <input id="modal-phonetic-input" type="text" placeholder="例如：/ˌserənˈdɪpəti/" />
+        </div>
+        <div class="field">
+          <label for="modal-zh-input">中文释义 *</label>
+          <input id="modal-zh-input" type="text" required placeholder="例如：n. 机缘巧合；意外发现珍奇事物的运气" />
+        </div>
+        <div class="field">
+          <label for="modal-notebook-input">所属词本</label>
+          <input id="modal-notebook-input" type="text" list="notebook-datalist" placeholder="默认单词本" />
+          <datalist id="notebook-datalist"></datalist>
+        </div>
+        <div class="field">
+          <label for="modal-note-input">助记笔记（可选）</label>
+          <textarea id="modal-note-input" rows="2" placeholder="记录词根词缀、搭配或记忆联想..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button id="modal-reset-progress-btn" class="btn btn-ghost hidden" type="button">重置掌握进度</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-secondary" type="button" data-close-modal="word-modal">取消</button>
+            <button class="btn btn-primary" type="submit">保存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 跨端云同步弹窗 -->
+  <div id="sync-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-backdrop" data-close-modal="sync-modal"></div>
+    <div class="modal-dialog modal-lg card">
+      <div class="modal-header">
+        <div>
+          <h2 id="sync-modal-title">安卓与电脑全天候云同步</h2>
+          <p class="modal-sub" id="sync-last-time">当前为本地存储模式，配置云同步后两端自动合并单词与复习进度</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="sync-modal" aria-label="关闭弹窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sync-provider-tabs" role="tablist">
+        <button type="button" class="pill is-active" data-sync-provider="supabase">Supabase（免费推荐）</button>
+        <button type="button" class="pill" data-sync-provider="custom">Cloudflare / 自建服务器</button>
+        <button type="button" class="pill" data-sync-provider="none">仅本地 / 备份</button>
+      </div>
+
+      <form id="sync-config-form" class="modal-form">
+        <div id="sync-fields-shared" class="field">
+          <label for="sync-space-id">同步空间口令（手机与电脑填同一个即可互通）*</label>
+          <input id="sync-space-id" type="text" placeholder="例如：my-secret-vocab-2026（建议 8 位以上字母数字）" />
+        </div>
+
+        <div id="sync-fields-supabase">
+          <div class="field">
+            <label for="sync-supabase-url">Supabase Project URL *</label>
+            <input id="sync-supabase-url" type="url" placeholder="https://xxxxxxxx.supabase.co" />
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="sync-supabase-key">Supabase Anon Public Key *</label>
+            <input id="sync-supabase-key" type="password" placeholder="eyJhbGciOi..." />
+          </div>
+          <details class="sql-guide">
+            <summary>首次使用？查看 1 分钟免费建表 SQL（点击展开）</summary>
+            <p class="sql-guide-tip">打开 Supabase 免费项目 → 左侧 SQL Editor → 粘贴以下 SQL 运行一次即可：</p>
+            <pre id="supabase-sql-box" class="code-box"></pre>
+            <button id="copy-sql-btn" class="btn btn-secondary btn-sm" type="button">复制建表 SQL</button>
+          </details>
+        </div>
+
+        <div id="sync-fields-custom" class="hidden">
+          <div class="field">
+            <label for="sync-custom-url">云同步服务地址（Cloudflare Worker 或 Render 部署的 WordBox URL）*</label>
+            <input id="sync-custom-url" type="url" placeholder="https://wordbox-sync.yourname.workers.dev" />
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label for="sync-custom-token">访问密钥（如服务端设置了 SYNC_TOKEN，可选）</label>
+            <input id="sync-custom-token" type="password" placeholder="未设置留空即可" />
+          </div>
+        </div>
+
+        <div class="sync-quick-pair">
+          <div class="sync-quick-pair-head">
+            <span>一键配对手机与电脑</span>
+            <button id="copy-config-code-btn" class="text-btn" type="button">复制当前配置码</button>
+          </div>
+          <div class="pair-input-row">
+            <input id="import-config-code-input" type="text" placeholder="粘贴另一台设备复制的 WB1:... 配置码" />
+            <button id="apply-config-code-btn" class="btn btn-secondary btn-sm" type="button">导入配对</button>
+          </div>
+        </div>
+
+        <div class="sync-backup-row">
+          <button id="reset-sync-default-btn" class="btn btn-ghost btn-sm" type="button">恢复默认云配置</button>
+          <button id="export-json-btn" class="btn btn-ghost btn-sm" type="button">导出 JSON 备份</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            导入 JSON 合并
+            <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button id="sync-now-btn" class="btn btn-secondary" type="button">立即同步</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost" type="button" data-close-modal="sync-modal">关闭</button>
+            <button class="btn btn-primary" type="submit">保存并同步</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./builtin-dict.js"></script>
+  <script src="./storage.js"></script>
+  <script src="./sync-defaults.local.js"></script>
+  <script src="./sync.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

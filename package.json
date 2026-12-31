@@ -1,0 +1,20 @@
+{
+  "name": "wordbox-vocab-app",
+  "version": "1.1.0",
+  "description": "词匣 WordBox：支持英语查词翻译、单词本管理、选义复习与安卓/电脑跨端云同步",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/app.test.js",
+    "android:sync": "npx cap sync android",
+    "android:build": "bash scripts/build-apk.sh"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  }
+}
