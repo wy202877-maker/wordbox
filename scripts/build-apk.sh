@@ -8,7 +8,7 @@ export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 
 cd "$PROJECT_DIR"
-npx cap copy android
+npx cap sync android
 if [ ! -f "$PROJECT_DIR/android/app/src/main/assets/public/sync-defaults.local.js" ]; then
   echo "/* optional local sync defaults not configured */" > "$PROJECT_DIR/android/app/src/main/assets/public/sync-defaults.local.js"
 fi
